@@ -1,0 +1,35 @@
+[build]
+  command = "next build --webpack"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "20"
+  NPM_FLAGS    = "--legacy-peer-deps"
+
+# Auto deploy: only from main branch
+[context.production]
+  branch = "main"
+
+# Preview deploys on pull requests (optional — remove if not needed)
+[context.deploy-preview]
+  command = "next build --webpack"
+
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
+
+# Security headers — hides server info, prevents clickjacking
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options           = "DENY"
+    X-Content-Type-Options    = "nosniff"
+    X-XSS-Protection          = "1; mode=block"
+    Referrer-Policy           = "strict-origin-when-cross-origin"
+    Permissions-Policy        = "microphone=(self), camera=()"
+    Server                    = ""
+
+# Cache static assets
+[[headers]]
+  for = "/icon.svg"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
